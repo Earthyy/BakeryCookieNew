@@ -35,9 +35,12 @@ uploads/
 tmp/
 *.tmp
 
-.md
-.md.*
+# Markdown and SQL files
+*.md
+*.md.*
+*.sql
+*.sql.*
+!README.md
+!README.md.example
 !.md.example
-.sql
-.sql.*
 !.sql.example

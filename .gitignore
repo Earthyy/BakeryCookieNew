@@ -34,3 +34,5 @@ amplifyconfiguration*
 uploads/
 tmp/
 *.tmp
+
+.md

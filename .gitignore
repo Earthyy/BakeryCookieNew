@@ -36,3 +36,8 @@ tmp/
 *.tmp
 
 .md
+.md.*
+!.md.example
+.sql
+.sql.*
+!.sql.example

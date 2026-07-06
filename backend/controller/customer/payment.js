@@ -80,9 +80,9 @@ export const getPorductCart = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
         const results = await new Promise((resolve, reject) => {
-            db.query("SELECT cartId FROM cart c" +
-                " INNER JOIN status_cart sc ON sc.status_cart_id = c.status WHERE c.customer_id = ? AND sc.status_name = ? LIMIT 1;",
-                [authToken.customerId, "พร้อมใช้งาน"],
+            db.query("SELECT TOP 1 cartId FROM cart c" +
+                " INNER JOIN status_cart sc ON sc.status_cart_id = c.status WHERE c.customer_id = ? AND (sc.status_name = ? OR sc.status_cart_id = 1);",
+                [authToken.customerId, "ยังไม่ชำระเงิน (Active)"],
                 (err, result) => {
                     resolve(result)
                 })

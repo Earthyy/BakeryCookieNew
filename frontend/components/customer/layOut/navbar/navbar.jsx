@@ -44,7 +44,7 @@ const Navbar = memo(() => {
 
         setCartId(getCart.data[0].cartId);
         setProductCart(getPorductCart.data);
-        setCategoryList(getCategory.data)
+        setCategoryList(Array.isArray(getCategory.data) ? getCategory.data : [])
         setProflieCustomer(getProfileCustomer.data[0])
       } catch (error) {
         setError(error)
@@ -81,11 +81,11 @@ const Navbar = memo(() => {
               < SearchShowList name="ค้นหา" itemKeys={["product_name"]} />
             </form>
             {isScrolled && ( /*  มากกว่าเป็น true น้อยกว่าเป็น false */
-              <div className="align-items-center mt-0">
+              <div className="align-items-center mt-0 animate-fade-in d-flex">
                 <Link className="btn btn-outline text-white rounded-pill mx-1" to="/home">หน้าหลัก</Link>
                 <div className="dropdown d-inline">
                   <button type="button" className="btn btn-outline text-white rounded-pill mx-1" data-bs-toggle="dropdown" aria-expanded="false">หมวดหมู่</button>
-                  {categoryList.length !== 0 ? (
+                  {Array.isArray(categoryList) && categoryList.length !== 0 ? (
                     <><ul className="dropdown-menu mt-2" aria-labelledby="dropdownMenuButton1">
                       {categoryList.map((item, index) => (
                         <li key={index}><Link className="dropdown-item" to={`/category/` + item.category_name}>{item.category_name}</Link></li>
@@ -115,7 +115,7 @@ const Navbar = memo(() => {
                       <img src={API_URL_PICTURE + proflieCustomer.customerpic} alt="" className="mb-0" style={{ width: "30px", height: "30px", borderRadius: "50%", marginRight: "8px" }} />
                       <span>{proflieCustomer.username}</span>
                     </button>
-                    <ul className="dropdown-menu dropdown-menu-start mt-0 w-100" aria-labelledby="profileDropdown" style={{ minWidth: "unset" }}>
+                    <ul className="dropdown-menu dropdown-menu-end mt-0" aria-labelledby="profileDropdown" style={{ minWidth: "160px" }}>
                       <li><Link className="dropdown-item" to="/profile">บัญชีของฉัน</Link></li>
                       <li><hr className="dropdown-divider" /></li>
                       <li><button type="button" className="dropdown-item btn" onClick={handleLogout}>ออกจากระบบ</button></li>
@@ -158,14 +158,14 @@ const Navbar = memo(() => {
             <Link className="btn btn-outline text-white rounded-pill mx-1" to="/home">หน้าหลัก</Link>
             <div className="dropdown d-inline">
               <button type="button" className="btn btn-outline text-white rounded-pill mx-1" data-bs-toggle="dropdown" aria-expanded="false">หมวดหมู่</button>
-              {categoryList.length !== 0 ? (
+              {Array.isArray(categoryList) && categoryList.length !== 0 ? (
                 <><ul className="dropdown-menu mt-2" aria-labelledby="dropdownMenuButton1">
                   {categoryList.map((item, index) => (
                     <li key={index}><Link className="dropdown-item" to={`/category/` + item.category_name}>{item.category_name}</Link></li>
                   ))}
                 </ul>
                 </>
-              ) : ([])}
+              ) : ("")}
             </div>
             <Link className="btn btn-outline text-white rounded-pill mx-1" to="/userManual">ขั้นตอนการสั่งซื้อ</Link>
             <Link className="btn btn-outline text-white rounded-pill mx-1" to="/contact">ติดต่อสอบถาม</Link>

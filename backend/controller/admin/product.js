@@ -1,5 +1,7 @@
 import db from "../../config/dataBase.js"
 import { v4 as uuidv4 } from 'uuid';
+import fs from 'fs';
+import path from 'path';
 import argon2 from "argon2";
 import { passToken } from "../../middleware/passAuth.js";
 
@@ -151,18 +153,18 @@ export const createProduct = async (req, res) => {
 
 const createProductPicture = async (req, id, tokenId) => {
     try {
+        if (!req.file) {
+            throw new Error("Product picture is required.");
+        }
         const idPicture = uuidv4();
         const productPictureName = req.file.filename;
-        const materialPictureType = req.file.mimetype;
-
-        if (!req.file) {
-            throw new Error("Material picture is required.");
-        }
+        const mimeType = req.file.mimetype;
+        const fileBuffer = fs.readFileSync(req.file.path);
 
         const results = await new Promise((resolve, reject) => {
             db.query(
-                "INSERT INTO productpicture (productpic_id, product_id, productpic_name, created_by) VALUES (?, ?, ?, ?)",
-                [idPicture, id, productPictureName, tokenId],
+                "INSERT INTO productpicture (productpic_id, product_id, productpic_name, productpic_data, productpic_mime, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+                [idPicture, id, productPictureName, fileBuffer, mimeType, tokenId],
                 (err, result) => {
                     if (err) return reject(err);
                     resolve(result);
@@ -368,11 +370,14 @@ const updateProductPicture = async (req, productId, tokenId) => {
         let updateValues = [];
 
         if (req.file) {
-            updateQuery += "productpic_name = ?, updated_by = ? ";
-            updateValues.push(req.file.filename, tokenId);
+            const fileBuffer = fs.readFileSync(req.file.path);
+            updateQuery += "productpic_name = ?, productpic_data = ?, productpic_mime = ?, updated_by = ? ";
+            updateValues.push(req.file.filename, fileBuffer, req.file.mimetype, tokenId);
+        } else {
+            return;
         }
 
-        updateQuery += "WHERE product_id = ? LIMIT 1";
+        updateQuery += "WHERE product_id = ?";
         updateValues.push(productId);
 
         const pictureResult = await new Promise((resolve, reject) => {

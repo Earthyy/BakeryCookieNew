@@ -7,6 +7,8 @@ import bodyParser from 'body-parser';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { body, validationResult } from 'express-validator';
+import fs from 'fs';
+import db from "./config/dataBase.js";
 
 import customerRoute from "./routes/customer/customer-Route.js";
 import orderRounte from "./routes/admin/order-Route.js";
@@ -46,8 +48,41 @@ const __dirname = dirname(__filename);
 //เรียกใช้ express ด้วย app
 const app = express();
 
-//เรียกใช้งานไฟล์ที่อยู่ในโฟลเดอร์ upload โดยใช้ express.static เพื่อให้สามารถเข้าถึงโฟลเดอร์ได้จากภายนอก ไม่ใช่การใช้ cache เเต่จะเก็บไว้ใน folder ของฝั่ง server ถ้า server ดับไฟล์หายไปเลย
 app.use('/picture', express.static(path.join(__dirname, 'picture'))); //เรียกใช้ก่อน Helmet เพราะว่า Helmet จะทำให้ไม่สามารถเข้าถึงไฟล์ได้จาก origin อื่นได้
+
+// ดึงรูปภาพจากฐานข้อมูล (VARBINARY) หรือใช้ fallback จาก disk
+app.get('/picture/db/:filename', async (req, res) => {
+  const { filename } = req.params;
+  try {
+    const results = await new Promise((resolve, reject) => {
+      db.query(
+        "SELECT productpic_data, productpic_mime FROM productpicture WHERE productpic_name = ?",
+        [filename],
+        (err, results) => {
+          if (err) return reject(err);
+          resolve(results);
+        }
+      );
+    });
+
+    if (results && results.length > 0 && results[0].productpic_data) {
+      const img = results[0];
+      res.set('Content-Type', img.productpic_mime || 'image/jpeg');
+      return res.send(img.productpic_data);
+    }
+
+    // Fallback: หากไม่มีในฐานข้อมูล ให้ใช้รูปภาพจาก disk
+    const filePath = path.join(__dirname, 'picture', filename);
+    if (fs.existsSync(filePath)) {
+      return res.sendFile(filePath);
+    }
+
+    return res.status(404).send("Image not found");
+  } catch (error) {
+    console.error("Error serving picture from database:", error);
+    return res.status(500).send("Internal server error");
+  }
+});
 
 app.use(helmet({ //ใช้ helmet เพื่อป้องกันการโจมตีต่างๆ
   contentSecurityPolicy: {
@@ -100,7 +135,7 @@ app.use(cors({
 
 //อนุญาติการใช้ session storage
 app.use(session ({
-  secret: process.env.SEESION_SECRET,
+  secret: process.env.SESSION_SECRET || process.env.SEESION_SECRET || 'default-session-secret-key',
   resave: false,
   saveUninitialized: true,
   cookie: {

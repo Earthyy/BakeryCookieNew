@@ -14,10 +14,10 @@ export const passToken = (token) => {
             const userJWT = jwt.verify(authToken, secretKey)
             return userJWT
         } catch (err) {
-            throw new Error({message:'Token ไม่ถูกต้อง'})
+            throw new Error('Token ไม่ถูกต้อง')
         }
     } else {
-        throw new Error({message :'Token ไม่ถูกต้อง'})
+        throw new Error('Token ไม่ถูกต้อง')
     }
 }
 

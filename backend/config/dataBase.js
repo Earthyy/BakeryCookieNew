@@ -1,17 +1,56 @@
-import sql from 'mssql';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-dotenv.config();
 
-const config = {
-  user: process.env.DATABASE_USERNAME,
-  password: process.env.passwordDatabase,
-  server: process.env.DATABASE_HOST,
-  database: process.env.DATABASE_NAME,
-  options: {
-    encrypt: false, // Set to true if on Azure or production cloud
-    trustServerCertificate: true // Crucial for local development with self-signed certs
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
+const isTrusted = process.env.DATABASE_TRUSTED_CONNECTION === 'true';
+
+// Load correct driver dynamically to support both SQL Server Authentication and Windows Authentication
+const sql = isTrusted
+  ? (await import('mssql/msnodesqlv8.js')).default
+  : (await import('mssql')).default;
+
+let config;
+if (isTrusted) {
+  const driverName = process.env.DATABASE_ODBC_DRIVER || 'ODBC Driver 17 for SQL Server';
+  const server = process.env.DATABASE_HOST || 'localhost';
+  const database = process.env.DATABASE_NAME || 'BakeryCookieNew';
+  
+  config = {
+    connectionString: `Driver={${driverName}};Server=${server};Database=${database};Trusted_Connection=yes;`,
+    pool: {
+      max: 10,
+      min: 0,
+      idleTimeoutMillis: 30000
+    }
+  };
+  console.log(`Using Windows Authentication (msnodesqlv8) with Driver: ${driverName}`);
+} else {
+  config = {
+    user: process.env.DATABASE_USERNAME || process.env.DB_USER || process.env.MSSQL_USER || 'sa',
+    password: process.env.passwordDatabase || process.env.DATABASE_PASSWORD || process.env.DB_PASSWORD || process.env.MSSQL_PASSWORD || '',
+    server: process.env.DATABASE_HOST || 'localhost',
+    port: Number(process.env.DATABASE_PORT || 1433),
+    database: process.env.DATABASE_NAME || 'BakeryCookieNew',
+    options: {
+      encrypt: process.env.DATABASE_ENCRYPT === 'true',
+      trustServerCertificate: true, // Crucial for local development with self-signed certs
+      enableArithAbort: true
+    },
+    pool: {
+      max: 10,
+      min: 0,
+      idleTimeoutMillis: 30000
+    }
+  };
+  
+  if (!process.env.DATABASE_USERNAME && !process.env.DB_USER && !process.env.MSSQL_USER) {
+    console.warn('No MSSQL username configured. Defaulting to "sa". Update backend/.env with DATABASE_USERNAME and passwordDatabase if your server uses different credentials.');
   }
-};
+}
 
 let pool;
 const poolPromise = new sql.ConnectionPool(config)
@@ -22,7 +61,7 @@ const poolPromise = new sql.ConnectionPool(config)
     return p;
   })
   .catch(err => {
-    console.error('MSSQL Connection Failed! Config: ', err);
+    console.error('MSSQL Connection Failed! Check backend/.env for database settings. Error:', err.message || err);
     throw err;
   });
 

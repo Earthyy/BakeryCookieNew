@@ -1,25 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import LoadingPopup from '../components/untils/popUp/loading';
-import liff from '@line/liff'
 
-const API_URL = import.meta.env.VITE_API_Port
-const API_LINE_LOGIN = import.meta.env.VITE_LINE_LOGIN
+const API_URL = import.meta.env.VITE_API_Port;
 
-//ระบบ login (Mocked to bypass database connection)
+// Real login calling backend API
 export const login = async (userName, passWord) => {
   try {
-    // Return dummy login response for development bypass
-    return {
-      status: 200,
-      data: {
-        message: "login complete",
-        token: "mocked-jwt-token-for-dev",
-        tokenAdmin: "mocked-jwt-admin-token-for-dev",
-        role: userName === 'admin' ? 'admin' : 'user'
-      }
-    };
+    const response = await axios.post(`${API_URL}/login`, { userName, passWord });
+    return response;
   } catch (error) {
     throw error;
   }
@@ -27,14 +17,8 @@ export const login = async (userName, passWord) => {
 
 export const loginLINE = async (profile) => {
   try {
-    return {
-      status: 200,
-      data: {
-        message: "login complete",
-        token: "mocked-jwt-token-for-line-dev",
-        role: "user"
-      }
-    };
+    const response = await axios.post(`${API_URL}/login-line/customer`, { profile });
+    return response;
   } catch (error) {
     throw error;
   }
@@ -42,7 +26,7 @@ export const loginLINE = async (profile) => {
 
 export const logout = async () => {
   try {
-    removeToken()
+    removeToken();
   } catch (error) {
     console.error("Error logout:", error);
     throw error;
@@ -51,7 +35,7 @@ export const logout = async () => {
 
 export const logoutAdmin = async () => {
   try {
-    removeTokenAdmin()
+    removeTokenAdmin();
   } catch (error) {
     console.error("Error logout:", error);
     throw error;
@@ -59,31 +43,166 @@ export const logoutAdmin = async () => {
 };
 
 // ==========================================
-// 🛡️ AUTH BYPASS GUARDS (Senior Dev Development Mode)
+// 🛡️ AUTH GUARDS (Real Implementation)
 // ==========================================
 
 export const ProtectedRouteAdmin = () => {
-  // บายพาสระบบล็อกอินทั้งหมดเพื่อให้เข้าถึงหน้าระบบด้วย URL ได้ทันที
-  console.log("🛠️ Dev Mode: ProtectedRouteAdmin bypassed");
-  return <Outlet />;
+  const [isAdmin, setIsAdmin] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const tokenAdmin = localStorage.getItem('tokenAdmin');
+
+  useEffect(() => {
+    const verify = async () => {
+      if (!tokenAdmin) {
+        setIsAdmin(false);
+        setIsLoading(false);
+        return;
+      }
+      try {
+        const res = await axios.get(`${API_URL}/verifyAdmin`, {
+          headers: {
+            'authorization': `Bearer ${tokenAdmin}`
+          }
+        });
+        if (res.status === 200 && res.data.isAdmin === 'admin') {
+          setIsAdmin(true);
+        } else {
+          setIsAdmin(false);
+        }
+      } catch (err) {
+        setIsAdmin(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    verify();
+  }, [tokenAdmin]);
+
+  if (isLoading) {
+    return <LoadingPopup isLoading={true} />;
+  }
+
+  return isAdmin ? <Outlet /> : <Navigate to="/login" replace />;
 };
 
 export const ProtectedRouteCustomer = () => {
-  console.log("🛠️ Dev Mode: ProtectedRouteCustomer bypassed");
-  return <Outlet />;
+  const [isCustomer, setIsCustomer] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const token = localStorage.getItem('token');
+
+  useEffect(() => {
+    const verify = async () => {
+      if (!token) {
+        setIsCustomer(false);
+        setIsLoading(false);
+        return;
+      }
+      try {
+        const res = await axios.get(`${API_URL}/verifyCustomer`, {
+          headers: {
+            'authorization': `Bearer ${token}`
+          }
+        });
+        if (res.status === 200 && res.data.isCustomer === 'customer') {
+          setIsCustomer(true);
+        } else {
+          setIsCustomer(false);
+        }
+      } catch (err) {
+        setIsCustomer(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    verify();
+  }, [token]);
+
+  if (isLoading) {
+    return <LoadingPopup isLoading={true} />;
+  }
+
+  return isCustomer ? <Outlet /> : <Navigate to="/login" replace />;
 };
 
 export const CheckRouteCustomer = () => {
-  console.log("🛠️ Dev Mode: CheckRouteCustomer bypassed");
-  return <Outlet />;
+  const [isCustomer, setIsCustomer] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const token = localStorage.getItem('token');
+
+  useEffect(() => {
+    const verify = async () => {
+      if (!token) {
+        setIsCustomer(false);
+        setIsLoading(false);
+        return;
+      }
+      try {
+        const res = await axios.get(`${API_URL}/verifyCustomer`, {
+          headers: {
+            'authorization': `Bearer ${token}`
+          }
+        });
+        if (res.status === 200 && res.data.isCustomer === 'customer') {
+          setIsCustomer(true);
+        } else {
+          setIsCustomer(false);
+        }
+      } catch (err) {
+        setIsCustomer(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    verify();
+  }, [token]);
+
+  if (isLoading) {
+    return <LoadingPopup isLoading={true} />;
+  }
+
+  return isCustomer ? <Navigate to="/home" replace /> : <Outlet />;
 };
 
 export const CheckRouteAdmin = () => {
-  console.log("🛠️ Dev Mode: CheckRouteAdmin bypassed");
-  return <Outlet />;
+  const [isAdmin, setIsAdmin] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const tokenAdmin = localStorage.getItem('tokenAdmin');
+
+  useEffect(() => {
+    const verify = async () => {
+      if (!tokenAdmin) {
+        setIsAdmin(false);
+        setIsLoading(false);
+        return;
+      }
+      try {
+        const res = await axios.get(`${API_URL}/verifyAdmin`, {
+          headers: {
+            'authorization': `Bearer ${tokenAdmin}`
+          }
+        });
+        if (res.status === 200 && res.data.isAdmin === 'admin') {
+          setIsAdmin(true);
+        } else {
+          setIsAdmin(false);
+        }
+      } catch (err) {
+        setIsAdmin(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    verify();
+  }, [tokenAdmin]);
+
+  if (isLoading) {
+    return <LoadingPopup isLoading={true} />;
+  }
+
+  return isAdmin ? <Navigate to="/admin/dashboard" replace /> : <Outlet />;
 };
 
-// ฟังก์ชันในการลบ token
+// Token removal helper functions
 function removeToken() {
   localStorage.removeItem('token');
   localStorage.removeItem('TOKEN_KEY');
@@ -92,9 +211,13 @@ function removeToken() {
   console.log('Token removed');
 }
 
-// ฟังก์ชันในการตรวจสอบและลบ token อัตโนมัติ
 function autoRemoveToken(token) {
-  // Bypassed in dev mode
+  if (token) {
+    const tokenExp = JSON.parse(atob(token.split('.')[1])).exp;
+    if (Date.now() >= tokenExp * 1000) {
+      removeToken();
+    }
+  }
 }
 
 function removeTokenAdmin() {
@@ -106,5 +229,10 @@ function removeTokenAdmin() {
 }
 
 function autoRemoveTokenAdmin(token) {
-  // Bypassed in dev mode
+  if (token) {
+    const tokenExp = JSON.parse(atob(token.split('.')[1])).exp;
+    if (Date.now() >= tokenExp * 1000) {
+      removeTokenAdmin();
+    }
+  }
 }

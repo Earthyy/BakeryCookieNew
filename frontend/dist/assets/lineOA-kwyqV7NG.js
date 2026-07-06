@@ -1,0 +1,1 @@
+import{j as t}from"./index-DfSD4UpG.js";const s=()=>t.jsxs("div",{className:"container text-center mt-5",children:[t.jsx("h3",{children:"สามารถสเเกน QR Code เพื่อติดต่อสอบถามกับทางร้านได้โดยตรงเลย"}),t.jsx("img",{src:"https://qr-official.line.me/gs/M_421qvgwl_BW.png?oat_content=qr"})]});export{s as l};

@@ -37,7 +37,7 @@ function Navbar() {
         // console.log(getListProduct.data);
         setCartId(getCart.data[0].cartId)
         setproductCart(getProductCart.data)
-        setCategoryList(getCategory.data || [])
+        setCategoryList(Array.isArray(getCategory.data) ? getCategory.data : [])
         setProflieCustomer(getProfileCustomer.data[0])
       } catch (error) {
         setError(error)
@@ -83,7 +83,7 @@ function Navbar() {
                   <Link className="btn btn-outline text-white rounded-pill mx-1" to="/home">หน้าหลัก</Link>
                   <div className="dropdown d-inline">
                     <button type="button" className="btn btn-outline text-white rounded-pill mx-1" data-bs-toggle="dropdown" aria-expanded="false">หมวดหมู่</button>
-                    {categoryList.length !== 0 ? (
+                    {Array.isArray(categoryList) && categoryList.length !== 0 ? (
                       <><ul className="dropdown-menu mt-2" aria-labelledby="dropdownMenuButton1">
                         {categoryList.map((item, index) => (
                           <li key={index}><Link className="dropdown-item" to={`/category/` + item.category_name} >{item.category_name}</Link></li>
@@ -162,7 +162,7 @@ function Navbar() {
             {/* Dropdown menu สำหรับหมวดหมู่ */}
             <div className="dropdown d-inline">
               <button type="button" className="btn btn-outline text-white rounded-pill mx-1 " data-bs-toggle="dropdown" aria-expanded="false" >หมวดหมู่</button>
-              {categoryList.length !== 0 ? (
+              {Array.isArray(categoryList) && categoryList.length !== 0 ? (
                 <><ul className="dropdown-menu mt-2" aria-labelledby="dropdownMenuButton1">
                   {categoryList.map((item, index) => (
                     <li key={index}><Link className="dropdown-item" to={`/category/` + item.category_name}>{item.category_name}</Link></li>

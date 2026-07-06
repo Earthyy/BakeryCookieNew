@@ -15,7 +15,7 @@ const Footer = () => {
         ] = await Promise.all([
           getCategoryService(),
         ])
-        setCategoryList(getCategory.data)
+        setCategoryList(Array.isArray(getCategory.data) ? getCategory.data : [])
       } catch (error) {
         setError(error)
       }
@@ -40,7 +40,7 @@ const Footer = () => {
                 <p className="small m-0">หมวดหมู่</p>
               </button>
               <ul className="dropdown-menu mb-4" aria-labelledby="dropdownMenuButton" style={{ position: "absolute", bottom: "100%", left: "0" }}>
-                {categoryList.map((item, index)=>(
+                {Array.isArray(categoryList) && categoryList.map((item, index)=>(
                   <li key={index}><Link className="dropdown-item" to={`/list/category/product/`+ item.category_name} onClick={location.reload}>{item.category_name}</Link></li>
                 ))}
               </ul>

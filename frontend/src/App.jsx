@@ -147,7 +147,7 @@ const router = createBrowserRouter([
     errorElement: <ErrorFallback />,
     children: [
       {
-        // element: <CheckRouteCustomer/>,
+        element: <CheckRouteCustomer />,
         children: [
           {
             path: "",

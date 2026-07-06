@@ -18,7 +18,7 @@ const Navbar = () => {
             getCategoryService(),
           ])
           // console.log(getListProduct.data);
-          setCategoryList(getCategory.data)
+          setCategoryList(Array.isArray(getCategory.data) ? getCategory.data : [])
         } catch (error) {
           setError(error)
         }
@@ -44,12 +44,12 @@ const Navbar = () => {
             </form>
             <div className="text-end d-flex justify-content-center">
             {isScrolled && (
-              <div className="d-flex justify-content-center align-items-center ">
+              <div className="d-flex justify-content-center align-items-center animate-fade-in">
                 <button className="btn btn-outline text-white rounded-pill mx-1"><Link className="dropdown-item" to="/">หน้าหลัก</Link></button>
                 <div className="dropdown d-inline">
                   <button type="button" className="btn btn-outline text-white rounded-pill mx-1" data-bs-toggle="dropdown" aria-expanded="false">หมวดหมู่</button>
                   <ul className="dropdown-menu mt-0" aria-labelledby="dropdownMenuButton1">
-                    {categoryList.map((item, index)=>(
+                    {Array.isArray(categoryList) && categoryList.map((item, index)=>(
                       <li key={index}><Link className="dropdown-item" to={`/list/category/product/`+ item.category_name} >{item.category_name}</Link></li>
                     ))}
                   </ul>
@@ -88,7 +88,7 @@ const Navbar = () => {
             <Link className="btn btn-outline text-white rounded-pill mx-1" to="/">หน้าหลัก</Link>
             <div className="dropdown d-inline">
               <button type="button" className="btn btn-outline text-white rounded-pill mx-1" data-bs-toggle="dropdown" aria-expanded="false">หมวดหมู่</button>
-                {categoryList.length !== 0 ? (
+                {Array.isArray(categoryList) && categoryList.length !== 0 ? (
                   <><ul className="dropdown-menu mt-2" aria-labelledby="dropdownMenuButton1">
                     {categoryList.map((item, index)=>(
                       <li key={index}><Link className="dropdown-item" to={`/list/category/product/`+ item.category_name}>{item.category_name}</Link></li>

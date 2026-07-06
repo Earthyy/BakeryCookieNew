@@ -67,7 +67,7 @@ export const getCategoryProduct = async (req, res) => {
         const results = await new Promise((resolve, reject)=> {
             db.query(`SELECT p.*, pp.productpic_name FROM product p 
                       LEFT JOIN category_product cp ON cp.product_id = p.product_id
-                      LEFT JOIN product_category pc ON pc.product_category_id = cp.product_category_id
+                      LEFT JOIN product_category pc ON pc.product_category_id = cp.category_id
                       LEFT JOIN productpicture pp ON p.product_id = pp.product_id
                       WHERE pc.category_name = ?`, [id],
                     (err, result) => { 
